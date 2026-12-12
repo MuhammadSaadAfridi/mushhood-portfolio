@@ -219,3 +219,10 @@ body{overflow-x:clip}
 .row-logo{width:52px;height:52px;object-fit:contain;border-radius:6px;background:#fff;padding:3px;border:1px solid var(--line)}
 .inline-link{color:var(--ink);border-bottom:1px solid var(--line);transition:color .2s,border-color .2s}
 .inline-link:hover{color:var(--accent);border-color:var(--accent)}
+.founder-badge{display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;margin-bottom:28px;border:1px solid var(--line);border-radius:999px;font-size:.88rem;color:var(--muted);transition:border-color .25s,color .25s}
+.founder-badge img{width:24px;height:24px;border-radius:6px}
+.founder-badge b{color:var(--ink);font-weight:600;letter-spacing:.02em}
+.founder-badge .arr{transition:transform .3s var(--ease)}
+.founder-badge:hover{border-color:var(--ink);color:var(--ink)}
+.founder-badge:hover .arr{transform:translate(2px,-2px)}
+.hero-copy .founder-badge.intro{animation-delay:.05s}
