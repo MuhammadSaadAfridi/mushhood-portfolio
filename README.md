@@ -2,12 +2,25 @@
 
 Personal portfolio website. Plain HTML, CSS and JavaScript: no frameworks, no build step.
 
+## What's on the page
+- **8 colour themes + a custom hue slider** (palette button, top right, or press `T`). The choice is saved.
+- **Command palette**: `Ctrl/⌘ + K` or `/`. Jump to sections, copy email, download CV, save a vCard, share, print as résumé, switch themes.
+- **Terminal**: press `` ` ``. Try `help`, `neofetch`, `cat certs.log`, `theme sunset`, `hire`.
+- **Interactive bits**: cursor-reactive particle field (click for a shockwave), custom cursor, magnetic hero name, tilt cards, drag-and-throw skill bubbles, certificate viewer with ←/→.
+- **Practical touches**: live Peshawar time with a "good time to reach out?" status and your time difference, a quick message composer (email or WhatsApp), downloadable contact card, print stylesheet.
+- **Cricket mini-game** (About section) with a saved best score. Konami code for party mode.
+- **Motion toggle** in the theme panel; `prefers-reduced-motion` is respected automatically.
+
+## Editing content
+- Text lives in `index.html`. Skill bubbles (names, sizes, notes) are the `SK` list in `assets/js/main.js`.
+- Typed hero roles: the `roles` list in `main.js`. Themes: `[data-theme=…]` blocks at the top of `style.css` plus the `THEMES` list in `main.js`.
+
 ## Folder structure
 ```
 .
 ├── index.html                      All page content (edit text here)
 ├── assets/
-│   ├── css/style.css               Styles, light and dark themes
+│   ├── css/style.css               Styles and colour themes
 │   ├── js/main.js                  Interactions
 │   ├── images/                     Profile photo, university logo, favicon
 │   ├── certificates/               Certificate PDFs

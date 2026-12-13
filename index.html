@@ -1,279 +1,449 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="midnight">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Muhammad Mushhood Afridi — Computer Science Student</title>
-  <meta name="description" content="Muhammad Mushhood Afridi, a Computer Science student at IMSciences Peshawar. Education, volunteering, skills and verified certifications.">
+  <title>Muhammad Mushhood Afridi — Computer Science Student & Co-Founder</title>
+  <meta name="description" content="Muhammad Mushhood Afridi: Computer Science student at IMSciences Peshawar and co-founder of SAMUFORGE. Education, experience, skills and verified certifications.">
   <meta property="og:title" content="Muhammad Mushhood Afridi">
-  <meta property="og:description" content="BSCS Student at IMSciences · Programming · Technology & Innovation · Community Volunteer">
+  <meta property="og:description" content="BSCS student at IMSciences · Co-Founder at SAMUFORGE · Access alumnus · Community volunteer">
   <meta property="og:image" content="assets/images/profile.jpg">
   <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d17">
   <link rel="icon" href="assets/images/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
-  <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script>
+    try {
+      var s = JSON.parse(localStorage.getItem('ma-theme') || 'null');
+      var d = document.documentElement;
+      d.dataset.theme = s && s.name ? s.name : (matchMedia('(prefers-color-scheme: light)').matches ? 'paper' : 'midnight');
+      if (s && s.name === 'custom') { d.style.setProperty('--hue', s.hue); }
+      if (localStorage.getItem('ma-fx') === 'off') d.classList.add('fx-off');
+    } catch (e) {}
+    document.documentElement.classList.add('js');
+  </script>
 </head>
 <body>
-<div class="progress" aria-hidden="true"></div>
+
+<!-- ============ BOOT ============ -->
+<div class="boot" id="boot" aria-hidden="true">
+  <pre class="boot-log mono" id="bootLog"></pre>
+</div>
+
+<!-- ============ FX LAYERS ============ -->
+<canvas class="field" id="field" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor-ring" id="ring" aria-hidden="true"><span id="ringLabel"></span></div>
+<div class="cursor-dot" id="dot" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
 
 <!-- ============ HEADER ============ -->
-<header class="header">
-  <div class="wrap header-inner">
-    <a href="#top" class="brand"><span class="mono-mark">MA</span><span class="brand-name">Mushhood Afridi</span></a>
-    <nav class="nav" id="nav">
-      <a href="#about">About</a>
-      <a href="#education">Education</a>
-      <a href="#experience">Experience</a>
-      <a href="#skills">Skills</a>
-      <a href="#certifications">Certifications</a>
-      <a href="#contact">Contact</a>
-    </nav>
-    <div class="header-meta">
-      <span class="clock mono"><span class="dot"></span>Peshawar <time id="clock">--:--</time></span>
-      <button class="theme" id="theme" aria-label="Toggle colour theme"><span></span></button>
-      <button class="menu" id="menu" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
-    </div>
+<header class="header" id="header">
+  <a href="#top" class="brand" data-cursor="Top" aria-label="Back to top">
+    <span class="brand-mark">MA</span>
+    <span class="brand-name">Mushhood<span class="dim">.afridi</span></span>
+  </a>
+  <nav class="nav" id="nav" aria-label="Sections">
+    <a href="#about"><i>01</i>About</a>
+    <a href="#education"><i>02</i>Education</a>
+    <a href="#experience"><i>03</i>Experience</a>
+    <a href="#skills"><i>04</i>Skills</a>
+    <a href="#certifications"><i>05</i>Certificates</a>
+    <a href="#contact"><i>06</i>Contact</a>
+  </nav>
+  <div class="header-tools">
+    <button class="tool kbd-btn" id="openPalette" data-cursor="Commands" aria-label="Open command palette">
+      <span class="mono"><kbd id="modKey">Ctrl</kbd><kbd>K</kbd></span>
+    </button>
+    <button class="tool" id="openTerm" data-cursor="Terminal" aria-label="Open terminal">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6l6 6-6 6M12 18h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="tool" id="openThemes" data-cursor="Themes" aria-label="Choose colour theme" aria-expanded="false" aria-controls="themes">
+      <span class="swatch-dot"></span>
+    </button>
+    <button class="tool menu-btn" id="menu" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
   </div>
 </header>
+
+<!-- Theme panel -->
+<div class="themes" id="themes" role="dialog" aria-label="Colour themes" hidden>
+  <div class="themes-head"><span class="mono">Colour theme</span><span class="mono dim">press T to cycle</span></div>
+  <div class="theme-grid" id="themeGrid"></div>
+  <label class="hue">
+    <span class="mono">Custom accent</span>
+    <input type="range" min="0" max="360" value="260" id="hue" aria-label="Custom accent hue">
+  </label>
+  <label class="fx-toggle">
+    <input type="checkbox" id="fxToggle" checked>
+    <span class="switch"></span>
+    <span class="mono">Motion &amp; particles</span>
+  </label>
+</div>
 
 <main id="top">
 
   <!-- ============ HERO ============ -->
-  <section class="hero wrap">
+  <section class="hero">
     <div class="hero-copy">
-      <a class="founder-badge intro" href="https://samuforge.com" target="_blank" rel="noopener"><img src="assets/images/samuforge-logo.svg" alt="SAMUFORGE logo" width="22" height="22"><span>Co-Founder at <b>SAMUFORGE</b></span><span class="arr">↗</span></a>
-      <h1 class="intro">
-        <span class="line">Muhammad Mushhood Afridi.</span>
-        <span class="line muted-serif">Computer Science student, building a strong foundation in <em>software</em>, one line at a time.</span>
+      <a class="pill founder" href="https://samuforge.com" target="_blank" rel="noopener" data-magnetic data-cursor="Visit">
+        <img src="assets/images/samuforge-logo.svg" alt="" width="20" height="20">
+        <span>Co-Founder at <b>SAMUFORGE</b></span><span class="arr">↗</span>
+      </a>
+
+      <h1 class="hero-name" aria-label="Muhammad Mushhood Afridi">
+        <span class="hn-small mono" aria-hidden="true">Muhammad</span>
+        <span class="hn-big" id="heroName" aria-hidden="true">Mushhood</span>
+        <span class="hn-big hn-outline" id="heroName2" aria-hidden="true">Afridi</span>
       </h1>
-      <p class="hero-sub intro">BSCS student at the Institute of Management Sciences, Peshawar. Co-founder of <a class="inline-link" href="https://samuforge.com" target="_blank" rel="noopener">SAMUFORGE</a>, a studio building apps, websites and data solutions. An English Access alumnus and a community volunteer.</p>
-      <div class="actions intro">
-        <a class="btn btn-solid" href="assets/docs/Muhammad-Mushhood-Afridi-CV.pdf" target="_blank" rel="noopener">Download CV <span class="arr">↓</span></a>
-        <a class="btn btn-line" href="https://www.linkedin.com/in/muhammad-mushhood-afridi-bb5289330" target="_blank" rel="noopener">LinkedIn <span class="arr">↗</span></a>
+
+      <p class="hero-role">
+        <span class="mono dim">&gt;</span> <span id="typed" class="typed"></span><span class="caret" aria-hidden="true"></span>
+      </p>
+
+      <p class="hero-sub">BSCS student at the Institute of Management Sciences, Peshawar. I co-founded <a class="ulink" href="https://samuforge.com" target="_blank" rel="noopener">SAMUFORGE</a>, a studio that builds apps, websites and data solutions. U.S. State Department Access alumnus, community volunteer and an all-rounder on the cricket field.</p>
+
+      <div class="actions">
+        <a class="btn btn-solid" href="assets/docs/Muhammad-Mushhood-Afridi-CV.pdf" target="_blank" rel="noopener" data-magnetic data-cursor="PDF">Download CV <span class="arr">↓</span></a>
+        <button class="btn btn-line" data-copy-email data-magnetic data-cursor="Copy">Copy email <span class="arr">⧉</span></button>
+        <button class="btn btn-ghost" data-palette data-magnetic data-cursor="Try it">Explore with <kbd class="inline-kbd">⌘K</kbd></button>
       </div>
     </div>
 
-    <figure class="portrait intro">
-      <div class="portrait-frame"><img src="assets/images/profile.jpg" alt="Portrait of Muhammad Mushhood Afridi" width="800" height="1000"></div>
-    </figure>
+    <div class="hero-visual">
+      <div class="portrait" data-tilt data-cursor="Hi!" id="portrait">
+        <img src="assets/images/profile.jpg" alt="Portrait of Muhammad Mushhood Afridi" width="800" height="1000">
+        <span class="glare" aria-hidden="true"></span>
+      </div>
+      <div class="orbit" aria-hidden="true">
+        <span class="orb o1"><img src="assets/images/samuforge-logo.svg" alt=""></span>
+        <span class="orb o2"><img src="assets/images/imsciences-logo.jpg" alt=""></span>
+        <span class="orb o3"><img src="assets/images/us-embassy-pakistan-logo.png" alt=""></span>
+        <span class="orb o4 mono">C++</span>
+        <span class="orb o5 mono">py</span>
+      </div>
+      <div class="status-card glass" id="statusCard">
+        <div class="sc-row"><span class="pulse" id="statusDot"></span><span class="mono" id="statusText">Checking Peshawar…</span></div>
+        <div class="sc-time"><time id="pkTime">--:--</time><span class="mono dim">PKT · Peshawar</span></div>
+        <div class="mono dim sc-diff" id="tzDiff"></div>
+      </div>
+    </div>
 
-    <dl class="meta-row intro">
-      <div><dt class="mono">Currently</dt><dd><span class="live"></span>BSCS, Semester 1</dd></div>
-      <div><dt class="mono">University</dt><dd>IMSciences, Peshawar</dd></div>
-      <div><dt class="mono">Focus</dt><dd>Python · C · C++</dd></div>
-      <div><dt class="mono">Languages</dt><dd>Pashto · Urdu · English</dd></div>
-    </dl>
+    <a href="#about" class="scroll-cue mono" data-cursor="Scroll">scroll <span>↓</span></a>
   </section>
 
+  <!-- ============ MARQUEE ============ -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track" id="marquee">
+      <span>Python</span><i>✦</i><span>C</span><i>✦</i><span>C++</span><i>✦</i><span>WordPress</span><i>✦</i><span>Shopify</span><i>✦</i><span>Linux</span><i>✦</i><span>Leadership</span><i>✦</i><span>Problem solving</span><i>✦</i><span>Teamwork</span><i>✦</i><span>Cricket</span><i>✦</i>
+    </div>
+  </div>
+
   <!-- ============ ABOUT ============ -->
-  <section class="section wrap" id="about">
-    <header class="sec-head reveal"><h2>About</h2></header>
-    <div class="sec-body">
-      <p class="lead reveal">I'm a first-year Computer Science student who enjoys turning curiosity into skill. I'm focused on solid fundamentals, clear communication and work that's useful to people.</p>
-      <div class="cols-2 reveal">
-        <p>I'm pursuing a Bachelor of Science in Computer Science at the Institute of Management Sciences (IMSciences), Peshawar. My interests are programming, software development and emerging fields in computing. I'm currently strengthening my C++ and Microsoft Office skills.</p>
-        <p>I completed the U.S. Department of State's English Access Microscholarship Program, which sharpened my communication and leadership. I volunteer with Alkhidmat Foundation and NCHD. On the cricket field I'm an all-rounder, and I've represented my school in a tournament.</p>
-      </div>
-      <ul class="figures reveal">
-        <li><b data-count="6">0</b><span>Verified certificates</span></li>
-        <li><b data-count="3">0</b><span>Courses from U.S. &amp; U.K. universities</span></li>
-        <li><b data-count="3">0</b><span>Spoken languages</span></li>
-        <li><b data-count="2">0</b><span>Volunteer organisations</span></li>
-      </ul>
+  <section class="section" id="about">
+    <header class="sec-head">
+      <span class="sec-num mono">01</span>
+      <h2 data-scramble>About</h2>
+    </header>
+
+    <div class="bento">
+      <article class="card spot b-intro reveal">
+        <p class="lead">I'm a first-year Computer Science student who turns <em>curiosity</em> into <em>skill</em>. I care about solid fundamentals, clear communication and building things that are actually useful to people.</p>
+        <p class="body">I'm studying for a BS in Computer Science at IMSciences, Peshawar, with a focus on programming, software development and new areas of computing. Right now I'm sharpening my C++. Through the U.S. Department of State's English Access Microscholarship Program I built my communication and leadership skills, and I volunteer with Alkhidmat Foundation and NCHD.</p>
+      </article>
+
+      <article class="card spot b-stat reveal" data-cursor="Nice">
+        <b class="stat" data-count="6">0</b><span>Verified certificates</span>
+      </article>
+      <article class="card spot b-stat reveal">
+        <b class="stat" data-count="3">0</b><span>Courses from U.S. &amp; U.K. universities</span>
+      </article>
+
+      <button class="card spot b-hello reveal" id="hello" data-cursor="Click">
+        <span class="mono dim">Speaks 3 languages — click me</span>
+        <span class="hello-word" id="helloWord" lang="ps" dir="rtl">ستړي مه شې</span>
+        <span class="mono hello-lang" id="helloLang">Pashto · “may you not be tired”</span>
+      </button>
+
+      <article class="card spot b-now reveal">
+        <span class="mono dim">Currently</span>
+        <ul class="now-list">
+          <li><span class="pulse"></span>BSCS, Semester 1 at IMSciences</li>
+          <li><span class="pulse"></span>Building at SAMUFORGE</li>
+          <li><span class="pulse"></span>Learning C++ in depth</li>
+        </ul>
+      </article>
+
+      <button class="card spot b-cricket reveal" id="cricketCard" data-cursor="Play">
+        <span class="mono dim">All-rounder · school team</span>
+        <span class="cricket-title">Face an over?</span>
+        <span class="mono cricket-best" id="bestCard">Mini-game · best: 0 runs</span>
+        <svg class="bat" viewBox="0 0 64 64" aria-hidden="true"><rect x="28" y="4" width="8" height="18" rx="3" fill="currentColor" opacity=".6"/><rect x="24" y="20" width="16" height="40" rx="6" fill="currentColor"/><circle cx="52" cy="14" r="7" fill="var(--accent)"/></svg>
+      </button>
     </div>
   </section>
 
   <!-- ============ EDUCATION ============ -->
-  <section class="section wrap" id="education">
-    <header class="sec-head reveal"><h2>Education</h2></header>
-    <div class="sec-body">
-      <ol class="rows">
-        <li class="row row-feature reveal">
-          <span class="row-date mono">2026 — 2030</span>
-          <div class="row-main">
-            <h3>Institute of Management Sciences (IMSciences)</h3>
-            <p class="row-sub">Bachelor of Science, Computer Science</p>
-            <p class="row-note">Coursework in programming fundamentals, problem solving and software development.</p>
-          </div>
-          <div class="row-side"><img class="uni-logo" src="assets/images/imsciences-logo.jpg" alt="IMSciences logo"><span class="tag tag-live">In progress</span></div>
-        </li>
-        <li class="row reveal">
-          <span class="row-date mono">2025 — 2026</span>
-          <div class="row-main">
-            <h3>English Access Microscholarship Program</h3>
-            <p class="row-sub">English Language &amp; Leadership Certificate · U.S. Department of State</p>
-            <p class="row-note">English communication, leadership development and civic engagement.</p>
-          </div>
-          <div class="row-side"><img class="row-logo" src="assets/images/us-embassy-pakistan-logo.png" alt="U.S. Mission Pakistan seal"><span class="tag">Completed</span></div>
-        </li>
-        <li class="row reveal">
-          <span class="row-date mono">2024 — 2026</span>
-          <div class="row-main">
-            <h3>Government Higher Secondary School Sama Badaber</h3>
-            <p class="row-sub">Higher Secondary School Certificate (FSc), Pre-Medical</p>
-            <p class="row-note">Represented the school as an all-rounder in a cricket tournament.</p>
-          </div>
-          <div class="row-side"><img class="row-logo" src="assets/images/kpsed-logo.jpg" alt="KP Elementary &amp; Secondary Education Department logo"><span class="tag">Completed</span></div>
-        </li>
-        <li class="row reveal">
-          <span class="row-date mono">2022 — 2024</span>
-          <div class="row-main">
-            <h3>Government High School Said Azam Killi</h3>
-            <p class="row-sub">Secondary School Certificate (Matric), Science</p>
-          </div>
-          <div class="row-side"><img class="row-logo" src="assets/images/kpsed-logo.jpg" alt="KP Elementary &amp; Secondary Education Department logo"><span class="tag">Completed</span></div>
-        </li>
-      </ol>
-    </div>
+  <section class="section" id="education">
+    <header class="sec-head">
+      <span class="sec-num mono">02</span>
+      <h2 data-scramble>Education</h2>
+    </header>
+    <ol class="timeline" data-timeline>
+      <li class="t-item reveal is-feature">
+        <span class="t-node"></span>
+        <div class="card spot t-card" data-tilt-soft>
+          <div class="t-top"><span class="mono t-date">2026 — 2030</span><span class="tag tag-live">In progress</span></div>
+          <div class="t-head"><img src="assets/images/imsciences-logo.jpg" alt="IMSciences logo" class="t-logo"><div><h3>Institute of Management Sciences</h3><p class="t-sub">Bachelor of Science, Computer Science</p></div></div>
+          <p class="t-note">Coursework in programming fundamentals, problem solving and software development.</p>
+          <div class="t-progress" aria-label="Degree progress"><span id="degreeBar"></span><i class="mono" id="degreeText"></i></div>
+        </div>
+      </li>
+      <li class="t-item reveal">
+        <span class="t-node"></span>
+        <div class="card spot t-card" data-tilt-soft>
+          <div class="t-top"><span class="mono t-date">2025 — 2026</span><span class="tag">Completed</span></div>
+          <div class="t-head"><img src="assets/images/us-embassy-pakistan-logo.png" alt="U.S. Mission Pakistan seal" class="t-logo"><div><h3>English Access Microscholarship Program</h3><p class="t-sub">English Language &amp; Leadership Certificate · U.S. Department of State</p></div></div>
+          <p class="t-note">English communication, leadership development and civic engagement.</p>
+        </div>
+      </li>
+      <li class="t-item reveal">
+        <span class="t-node"></span>
+        <div class="card spot t-card" data-tilt-soft>
+          <div class="t-top"><span class="mono t-date">2024 — 2026</span><span class="tag">Completed</span></div>
+          <div class="t-head"><img src="assets/images/kpsed-logo.jpg" alt="KP Education Department logo" class="t-logo"><div><h3>GHSS Sama Badaber</h3><p class="t-sub">Higher Secondary School Certificate (FSc), Pre-Medical</p></div></div>
+          <p class="t-note">Represented the school as an all-rounder in a cricket tournament.</p>
+        </div>
+      </li>
+      <li class="t-item reveal">
+        <span class="t-node"></span>
+        <div class="card spot t-card" data-tilt-soft>
+          <div class="t-top"><span class="mono t-date">2022 — 2024</span><span class="tag">Completed</span></div>
+          <div class="t-head"><img src="assets/images/kpsed-logo.jpg" alt="KP Education Department logo" class="t-logo"><div><h3>GHS Said Azam Killi</h3><p class="t-sub">Secondary School Certificate (Matric), Science</p></div></div>
+        </div>
+      </li>
+    </ol>
   </section>
 
   <!-- ============ EXPERIENCE ============ -->
-  <section class="section wrap" id="experience">
-    <header class="sec-head reveal"><h2>Experience</h2></header>
-    <div class="sec-body">
-      <ol class="rows">
-        <li class="row row-feature reveal">
-          <span class="row-date mono">Present</span>
-          <div class="row-main">
-            <h3>Co-Founder</h3>
-            <p class="row-sub"><a class="inline-link" href="https://samuforge.com" target="_blank" rel="noopener">SAMUFORGE ↗</a></p>
-            <p class="row-note">Co-founded a tech studio that builds mobile apps, websites and online stores, and helps businesses make sense of their data with Excel, Power BI and SPSS.</p>
-          </div>
-          <div class="row-side"><img class="row-logo" src="assets/images/samuforge-logo.svg" alt="SAMUFORGE logo"><span class="tag tag-live">Founder</span></div>
-        </li>
-        <li class="row reveal">
-          <span class="row-date mono">Present</span>
-          <div class="row-main">
-            <h3>Registered Volunteer</h3>
-            <p class="row-sub">Alkhidmat Foundation · Peshawar</p>
-            <p class="row-note">Taking part in community-welfare and humanitarian initiatives and working with teams to deliver service activities.</p>
-          </div>
-          <div class="row-side"><span class="tag">Volunteering</span></div>
-        </li>
-        <li class="row reveal">
-          <span class="row-date mono">Present</span>
-          <div class="row-main">
-            <h3>Registered Volunteer</h3>
-            <p class="row-sub">National Commission for Human Development (NCHD)</p>
-            <p class="row-note">Supporting literacy and human-development efforts through community engagement.</p>
-          </div>
-          <div class="row-side"><span class="tag">Volunteering</span></div>
-        </li>
-        <li class="row reveal">
-          <span class="row-date mono">2025 — 2026</span>
-          <div class="row-main">
-            <h3>Access Scholar</h3>
-            <p class="row-sub">U.S. Department of State · English Access Microscholarship</p>
-            <p class="row-note">Selected for a U.S. government-funded program. Developed professional English, leadership and teamwork skills.</p>
-          </div>
-          <div class="row-side"><span class="tag">Leadership</span></div>
-        </li>
-        <li class="row reveal">
-          <span class="row-date mono">2024 — 2026</span>
-          <div class="row-main">
-            <h3>All-Rounder, School Cricket Team</h3>
-            <p class="row-sub">GHSS Sama Badaber</p>
-            <p class="row-note">Represented the school in a tournament. Learned discipline, teamwork and how to perform under pressure.</p>
-          </div>
-          <div class="row-side"><span class="tag">Sports</span></div>
-        </li>
-      </ol>
+  <section class="section" id="experience">
+    <header class="sec-head">
+      <span class="sec-num mono">03</span>
+      <h2 data-scramble>Experience</h2>
+    </header>
+    <div class="exp-grid">
+      <a class="card spot exp exp-feature reveal" href="https://samuforge.com" target="_blank" rel="noopener" data-tilt-soft data-cursor="Visit">
+        <div class="t-top"><span class="mono t-date">Present</span><span class="tag tag-live">Founder</span></div>
+        <img src="assets/images/samuforge-logo.svg" alt="SAMUFORGE logo" class="exp-logo">
+        <h3>Co-Founder, SAMUFORGE <span class="arr">↗</span></h3>
+        <p>Co-founded a tech studio that builds mobile apps, websites and online stores, and helps businesses make sense of their data with Excel, Power BI and SPSS.</p>
+        <ul class="chips"><li>Apps</li><li>Websites</li><li>E-commerce</li><li>Power BI</li><li>SPSS</li></ul>
+      </a>
+      <article class="card spot exp reveal" data-tilt-soft>
+        <div class="t-top"><span class="mono t-date">Present</span><span class="tag">Volunteering</span></div>
+        <h3>Registered Volunteer</h3><p class="t-sub">Alkhidmat Foundation · Peshawar</p>
+        <p>Taking part in community-welfare and humanitarian initiatives and working with teams to deliver service activities.</p>
+      </article>
+      <article class="card spot exp reveal" data-tilt-soft>
+        <div class="t-top"><span class="mono t-date">Present</span><span class="tag">Volunteering</span></div>
+        <h3>Registered Volunteer</h3><p class="t-sub">National Commission for Human Development</p>
+        <p>Supporting literacy and human-development efforts through community engagement.</p>
+      </article>
+      <article class="card spot exp reveal" data-tilt-soft>
+        <div class="t-top"><span class="mono t-date">2025 — 2026</span><span class="tag">Leadership</span></div>
+        <h3>Access Scholar</h3><p class="t-sub">U.S. Department of State</p>
+        <p>Selected for a U.S. government-funded program. Developed professional English, leadership and teamwork skills.</p>
+      </article>
+      <article class="card spot exp reveal" data-tilt-soft>
+        <div class="t-top"><span class="mono t-date">2024 — 2026</span><span class="tag">Sports</span></div>
+        <h3>All-Rounder, School Cricket Team</h3><p class="t-sub">GHSS Sama Badaber</p>
+        <p>Represented the school in a tournament. Learned discipline, teamwork and how to perform under pressure.</p>
+      </article>
     </div>
   </section>
 
   <!-- ============ SKILLS ============ -->
-  <section class="section wrap" id="skills">
-    <header class="sec-head reveal"><h2>Skills</h2></header>
-    <div class="sec-body">
-      <div class="skill-cols">
-        <div class="skill-col reveal">
-          <h3 class="mono">Programming</h3>
-          <ul><li>Python</li><li>C</li><li>C++ <i>learning</i></li><li>Scratch</li><li>Linux fundamentals</li></ul>
-        </div>
-        <div class="skill-col reveal">
-          <h3 class="mono">Web &amp; Tools</h3>
-          <ul><li>WordPress</li><li>Shopify</li><li>HTML basics</li><li>Microsoft Office <i>learning</i></li></ul>
-        </div>
-        <div class="skill-col reveal">
-          <h3 class="mono">Professional</h3>
-          <ul><li>Problem solving</li><li>Communication</li><li>Leadership</li><li>Teamwork</li></ul>
-        </div>
-        <div class="skill-col reveal">
-          <h3 class="mono">Spoken</h3>
-          <ul><li>Pashto <i>native</i></li><li>Urdu <i>native</i></li><li>English <i>professional</i></li></ul>
-        </div>
+  <section class="section" id="skills">
+    <header class="sec-head">
+      <span class="sec-num mono">04</span>
+      <h2 data-scramble>Skills</h2>
+      <p class="sec-hint mono">Grab, throw and click the bubbles</p>
+    </header>
+    <div class="skills-wrap reveal">
+      <div class="legend" id="legend" role="group" aria-label="Filter skills">
+        <button class="chip-btn active" data-cat="all">All</button>
+        <button class="chip-btn" data-cat="code"><i class="c-code"></i>Programming</button>
+        <button class="chip-btn" data-cat="web"><i class="c-web"></i>Web &amp; Tools</button>
+        <button class="chip-btn" data-cat="pro"><i class="c-pro"></i>Professional</button>
+        <button class="chip-btn" data-cat="lang"><i class="c-lang"></i>Spoken</button>
       </div>
+      <div class="playground card" id="playground" data-cursor="Grab"></div>
+      <p class="skill-info mono" id="skillInfo" aria-live="polite">Tip: click a bubble to learn more about it.</p>
     </div>
   </section>
 
   <!-- ============ CERTIFICATIONS ============ -->
-  <section class="section wrap" id="certifications">
-    <header class="sec-head reveal"><h2>Certifications</h2></header>
-    <div class="sec-body">
-      <p class="hint mono reveal">Hover to preview · click to open · every certificate can be verified on Coursera</p>
-      <ul class="certs" id="certs">
-        <li class="cert reveal" data-img="assets/certificates/previews/exploring-c.jpg" data-pdf="assets/certificates/exploring-c.pdf" data-verify="https://coursera.org/verify/T9GV6ENQQL6E">
-          <span class="mono c-date">Jul 2026</span><span class="c-title">Exploring C</span><span class="c-org">University of Michigan</span><span class="c-go">↗</span>
-        </li>
-        <li class="cert reveal" data-img="assets/certificates/previews/wordpress.jpg" data-pdf="assets/certificates/wordpress.pdf" data-verify="https://coursera.org/verify/ZQPZ5RQSLMZX">
-          <span class="mono c-date">Aug 2025</span><span class="c-title">Build a Full Website using WordPress</span><span class="c-org">Coursera Project Network</span><span class="c-go">↗</span>
-        </li>
-        <li class="cert reveal" data-img="assets/certificates/previews/shopify.jpg" data-pdf="assets/certificates/shopify.pdf" data-verify="https://coursera.org/verify/WYLXIVGXLTT4">
-          <span class="mono c-date">Jul 2025</span><span class="c-title">Create your e-commerce store with Shopify</span><span class="c-org">Coursera Project Network</span><span class="c-go">↗</span>
-        </li>
-        <li class="cert reveal" data-img="assets/certificates/previews/python-ust.jpg" data-pdf="assets/certificates/python-ust.pdf" data-verify="https://coursera.org/verify/EC98QU9G4VW8">
-          <span class="mono c-date">Sep 2023</span><span class="c-title">Create Your First Python Program</span><span class="c-org">Coursera · UST</span><span class="c-go">↗</span>
-        </li>
-        <li class="cert reveal" data-img="assets/certificates/previews/code-yourself.jpg" data-pdf="assets/certificates/code-yourself.pdf" data-verify="https://coursera.org/verify/J8W493Z3AC7B">
-          <span class="mono c-date">Jun 2023</span><span class="c-title">Code Yourself! An Introduction to Programming</span><span class="c-org">University of Edinburgh</span><span class="c-go">↗</span>
-        </li>
-        <li class="cert reveal" data-img="assets/certificates/previews/english-business.jpg" data-pdf="assets/certificates/english-business.pdf" data-verify="https://coursera.org/verify/P238JR62XBMZ">
-          <span class="mono c-date">Feb 2023</span><span class="c-title">English for Business and Entrepreneurship</span><span class="c-org">University of Pennsylvania</span><span class="c-go">↗</span>
-        </li>
-      </ul>
-      <p class="also reveal"><span class="mono">Also on LinkedIn —</span> C Programming with Linux Specialization · Programming with Scratch</p>
+  <section class="section" id="certifications">
+    <header class="sec-head">
+      <span class="sec-num mono">05</span>
+      <h2 data-scramble>Certificates</h2>
+      <p class="sec-hint mono">Every one can be verified on Coursera</p>
+    </header>
+    <div class="filters reveal" role="group" aria-label="Filter certificates">
+      <button class="chip-btn active" data-filter="all">All <b>6</b></button>
+      <button class="chip-btn" data-filter="code">Programming <b>3</b></button>
+      <button class="chip-btn" data-filter="web">Web <b>2</b></button>
+      <button class="chip-btn" data-filter="lang">Business English <b>1</b></button>
     </div>
+    <ul class="certs" id="certs">
+      <li class="cert reveal" data-cat="code" data-img="assets/certificates/previews/exploring-c.jpg" data-pdf="assets/certificates/exploring-c.pdf" data-verify="https://coursera.org/verify/T9GV6ENQQL6E">
+        <button class="cert-card spot" data-tilt data-cursor="View">
+          <span class="cert-img"><img src="assets/certificates/previews/exploring-c.jpg" alt="" loading="lazy"></span>
+          <span class="cert-meta"><span class="mono c-date">Jul 2026</span><span class="c-title">Exploring C</span><span class="c-org">University of Michigan</span></span>
+        </button>
+      </li>
+      <li class="cert reveal" data-cat="web" data-img="assets/certificates/previews/wordpress.jpg" data-pdf="assets/certificates/wordpress.pdf" data-verify="https://coursera.org/verify/ZQPZ5RQSLMZX">
+        <button class="cert-card spot" data-tilt data-cursor="View">
+          <span class="cert-img"><img src="assets/certificates/previews/wordpress.jpg" alt="" loading="lazy"></span>
+          <span class="cert-meta"><span class="mono c-date">Aug 2025</span><span class="c-title">Build a Full Website using WordPress</span><span class="c-org">Coursera Project Network</span></span>
+        </button>
+      </li>
+      <li class="cert reveal" data-cat="web" data-img="assets/certificates/previews/shopify.jpg" data-pdf="assets/certificates/shopify.pdf" data-verify="https://coursera.org/verify/WYLXIVGXLTT4">
+        <button class="cert-card spot" data-tilt data-cursor="View">
+          <span class="cert-img"><img src="assets/certificates/previews/shopify.jpg" alt="" loading="lazy"></span>
+          <span class="cert-meta"><span class="mono c-date">Jul 2025</span><span class="c-title">Create your e-commerce store with Shopify</span><span class="c-org">Coursera Project Network</span></span>
+        </button>
+      </li>
+      <li class="cert reveal" data-cat="code" data-img="assets/certificates/previews/python-ust.jpg" data-pdf="assets/certificates/python-ust.pdf" data-verify="https://coursera.org/verify/EC98QU9G4VW8">
+        <button class="cert-card spot" data-tilt data-cursor="View">
+          <span class="cert-img"><img src="assets/certificates/previews/python-ust.jpg" alt="" loading="lazy"></span>
+          <span class="cert-meta"><span class="mono c-date">Sep 2023</span><span class="c-title">Create Your First Python Program</span><span class="c-org">Coursera · UST</span></span>
+        </button>
+      </li>
+      <li class="cert reveal" data-cat="code" data-img="assets/certificates/previews/code-yourself.jpg" data-pdf="assets/certificates/code-yourself.pdf" data-verify="https://coursera.org/verify/J8W493Z3AC7B">
+        <button class="cert-card spot" data-tilt data-cursor="View">
+          <span class="cert-img"><img src="assets/certificates/previews/code-yourself.jpg" alt="" loading="lazy"></span>
+          <span class="cert-meta"><span class="mono c-date">Jun 2023</span><span class="c-title">Code Yourself! An Introduction to Programming</span><span class="c-org">University of Edinburgh</span></span>
+        </button>
+      </li>
+      <li class="cert reveal" data-cat="lang" data-img="assets/certificates/previews/english-business.jpg" data-pdf="assets/certificates/english-business.pdf" data-verify="https://coursera.org/verify/P238JR62XBMZ">
+        <button class="cert-card spot" data-tilt data-cursor="View">
+          <span class="cert-img"><img src="assets/certificates/previews/english-business.jpg" alt="" loading="lazy"></span>
+          <span class="cert-meta"><span class="mono c-date">Feb 2023</span><span class="c-title">English for Business and Entrepreneurship</span><span class="c-org">University of Pennsylvania</span></span>
+        </button>
+      </li>
+    </ul>
+    <p class="also mono reveal">Also on LinkedIn: C Programming with Linux Specialization · Programming with Scratch</p>
   </section>
 
   <!-- ============ CONTACT ============ -->
-  <section class="section wrap contact" id="contact">
-    <header class="sec-head reveal"><h2>Contact</h2></header>
-    <div class="sec-body">
-      <p class="big reveal">Open to internships, projects and volunteering. <em>Let's talk.</em></p>
-      <button class="email reveal" id="email" data-email="muhammad1222008@gmail.com">
-        <span>muhammad1222008@gmail.com</span><span class="mono copy-hint">Click to copy</span>
-      </button>
-      <ul class="links reveal">
-        <li><span class="mono">LinkedIn</span><a href="https://www.linkedin.com/in/muhammad-mushhood-afridi-bb5289330" target="_blank" rel="noopener">muhammad-mushhood-afridi ↗</a></li>
-        <li><span class="mono">Phone</span><a href="tel:+923148164718">+92 314 8164718</a></li>
-        <li><span class="mono">Location</span><span>Peshawar, Khyber Pakhtunkhwa, Pakistan</span></li>
-        <li><span class="mono">Résumé</span><a href="assets/docs/Muhammad-Mushhood-Afridi-CV.pdf" target="_blank" rel="noopener">Download PDF ↓</a></li>
-      </ul>
+  <section class="section contact" id="contact">
+    <header class="sec-head">
+      <span class="sec-num mono">06</span>
+      <h2 data-scramble>Contact</h2>
+    </header>
+    <p class="big reveal">Open to internships, projects and volunteering. <em>Let's build something.</em></p>
+
+    <div class="contact-grid">
+      <form class="card composer reveal" id="composer" autocomplete="on">
+        <span class="mono dim">Quick message: pick a topic, write a line, send it your way</span>
+        <div class="topics" role="radiogroup" aria-label="Topic">
+          <label><input type="radio" name="topic" value="Internship opportunity" checked><span>Internship</span></label>
+          <label><input type="radio" name="topic" value="Project with SAMUFORGE"><span>Project</span></label>
+          <label><input type="radio" name="topic" value="Volunteering"><span>Volunteering</span></label>
+          <label><input type="radio" name="topic" value="Just saying hi"><span>Just saying hi</span></label>
+        </div>
+        <input class="field-in" name="name" placeholder="Your name" aria-label="Your name" required>
+        <textarea class="field-in" name="msg" rows="4" placeholder="Hi Mushhood, …" aria-label="Message" required></textarea>
+        <div class="composer-actions">
+          <button class="btn btn-solid" type="submit" data-via="email" data-magnetic>Send by email <span class="arr">→</span></button>
+          <button class="btn btn-line" type="submit" data-via="wa" data-magnetic>WhatsApp <span class="arr">↗</span></button>
+        </div>
+      </form>
+
+      <div class="contact-side">
+        <button class="card spot email-card reveal" data-copy-email data-cursor="Copy">
+          <span class="mono dim">Email · click to copy</span>
+          <span class="email-addr">muhammad1222008@gmail.com</span>
+        </button>
+        <ul class="quick reveal">
+          <li><a class="card spot" href="https://www.linkedin.com/in/muhammad-mushhood-afridi-bb5289330" target="_blank" rel="noopener" data-cursor="Open"><span class="mono dim">LinkedIn</span><b>Connect ↗</b></a></li>
+          <li><a class="card spot" href="tel:+923148164718" data-cursor="Call"><span class="mono dim">Phone</span><b>+92 314 8164718</b></a></li>
+          <li><button class="card spot" id="vcard" data-cursor="Save"><span class="mono dim">Address book</span><b>Save contact ⤓</b></button></li>
+          <li><a class="card spot" href="assets/docs/Muhammad-Mushhood-Afridi-CV.pdf" target="_blank" rel="noopener" data-cursor="PDF"><span class="mono dim">Résumé</span><b>Download CV ↓</b></a></li>
+        </ul>
+        <p class="mono dim reveal loc">Peshawar, Khyber Pakhtunkhwa, Pakistan · <span id="replyHint"></span></p>
+      </div>
     </div>
   </section>
 </main>
 
-<footer class="footer wrap">
-  <span>© <span id="year">2026</span> Muhammad Mushhood Afridi</span>
-  <a href="#top" class="mono">Back to top ↑</a>
+<footer class="footer">
+  <div class="shortcuts mono">
+    <span><kbd>Ctrl</kbd><kbd>K</kbd> commands</span>
+    <span><kbd>`</kbd> terminal</span>
+    <span><kbd>T</kbd> theme</span>
+    <span><kbd>1</kbd>–<kbd>6</kbd> jump</span>
+    <span class="dim">psst… ↑↑↓↓←→←→BA</span>
+  </div>
+  <div class="foot-row">
+    <span>© <span id="year">2026</span> Muhammad Mushhood Afridi</span>
+    <a href="#top" class="mono" data-cursor="Up">Back to top ↑</a>
+  </div>
 </footer>
 
-<!-- Floating certificate preview (desktop hover) -->
-<div class="peek" id="peek" aria-hidden="true"><img alt=""></div>
-
-<!-- Certificate viewer -->
-<div class="viewer" id="viewer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="vTitle">
-  <div class="viewer-box">
-    <div class="viewer-top"><span class="mono" id="vTitle"></span><button class="close mono" data-close>Close ✕</button></div>
-    <img id="vImg" alt="">
-    <div class="viewer-actions"><a class="btn btn-solid" id="vVerify" target="_blank" rel="noopener">Verify on Coursera <span class="arr">↗</span></a><a class="btn btn-line" id="vPdf" target="_blank" rel="noopener">Open PDF</a></div>
+<!-- ============ COMMAND PALETTE ============ -->
+<div class="overlay" id="palette" hidden>
+  <div class="palette glass" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="pal-input"><span class="mono dim">›</span><input id="palInput" placeholder="Type a command, section or theme…" autocomplete="off" spellcheck="false" aria-controls="palList"></div>
+    <ul class="pal-list" id="palList" role="listbox"></ul>
+    <div class="pal-foot mono dim"><span>↑↓ move</span><span>↵ run</span><span>esc close</span></div>
   </div>
 </div>
 
-<div class="toast mono" id="toast" role="status"></div>
+<!-- ============ TERMINAL ============ -->
+<div class="overlay" id="terminal" hidden>
+  <div class="term" role="dialog" aria-modal="true" aria-label="Terminal">
+    <div class="term-bar"><span class="lights"><i></i><i></i><i></i></span><span class="mono">guest@mushhood: ~</span><button class="mono term-x" data-close aria-label="Close terminal">✕</button></div>
+    <div class="term-body mono" id="termBody"></div>
+    <form class="term-line mono" id="termForm"><span class="prompt">guest@mushhood:~$</span><input id="termInput" autocomplete="off" spellcheck="false" aria-label="Terminal input"></form>
+  </div>
+</div>
+
+<!-- ============ CERT VIEWER ============ -->
+<div class="overlay" id="viewer" hidden>
+  <div class="viewer" role="dialog" aria-modal="true" aria-labelledby="vTitle">
+    <div class="viewer-top"><span class="mono" id="vTitle"></span><button class="mono close" data-close>Close ✕</button></div>
+    <div class="viewer-stage">
+      <button class="v-nav" id="vPrev" aria-label="Previous certificate">←</button>
+      <img id="vImg" alt="">
+      <button class="v-nav" id="vNext" aria-label="Next certificate">→</button>
+    </div>
+    <div class="viewer-actions">
+      <span class="mono dim" id="vCount"></span>
+      <a class="btn btn-solid" id="vVerify" target="_blank" rel="noopener">Verify on Coursera <span class="arr">↗</span></a>
+      <a class="btn btn-line" id="vPdf" target="_blank" rel="noopener">Open PDF</a>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CRICKET ============ -->
+<div class="overlay" id="cricket" hidden>
+  <div class="game glass" role="dialog" aria-modal="true" aria-label="Cricket mini-game">
+    <div class="game-top">
+      <span class="mono">Runs <b id="gRuns">0</b></span>
+      <span class="mono">Wickets <b id="gWkts">0</b>/3</span>
+      <span class="mono">Best <b id="gBest">0</b></span>
+      <button class="mono close" data-close>Close ✕</button>
+    </div>
+    <canvas id="gameCanvas" width="760" height="380"></canvas>
+    <p class="mono dim game-help" id="gameHelp">Click, tap or press Space to swing. Time it as the ball reaches the bat.</p>
+  </div>
+</div>
+
+<div class="toast mono" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/js/main.js"></script>
 </body>
 </html>
